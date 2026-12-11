@@ -18,4 +18,5 @@ void loop() {
     ledcWrite(PIN_LED, i);
     delay(10);
   }
+  delay(800);
 }
