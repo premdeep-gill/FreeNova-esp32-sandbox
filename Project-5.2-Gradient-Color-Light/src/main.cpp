@@ -1,18 +1,38 @@
 #include <Arduino.h>
 
-// put function declarations here:
-int myFunction(int, int);
+const byte ledPins[] = {38, 39, 40};
+const byte chns[] = {0, 1, 2};
 
 void setup() {
-  // put your setup code here, to run once:
-  int result = myFunction(2, 3);
+  for (int i = 0; i < 3; i++) {
+    ledcAttachChannel(ledPins[i], 1000, 8, chns[i]);
+  }
+}
+
+void setColor(long rgb) {
+  ledcWrite(ledPins[0], 255 -(rgb >> 16) & 0xFF);
+  ledcWrite(ledPins[1], 255 -(rgb >> 8) & 0xFF);
+  ledcWrite(ledPins[2], 255 -(rgb >> 0) & 0xFF);
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
+  for (int i = 0; i < 256; i++) {
+    setColor(wheel(i));
+    delay(20);
+  }
 }
 
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
+long wheel(int pos) {
+  long WheelPos = pos % 0xff;
+  if (WheelPos < 85) {
+    return ((255 - WheelPos * 3) << 16) | ((WheelPos * 3) << 8);
+  }
+  else if (WheelPos < 170) {
+    WheelPos -= 85;
+    return (((255 - WheelPos * 3) << 8) | (WheelPos * 3));
+  }
+  else {
+    WheelPos -= 170 ;
+    return ((WheelPos * 3) << 16 | (255 - WheelPos * 3));
+  }
 }
